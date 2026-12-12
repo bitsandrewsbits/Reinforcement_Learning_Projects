@@ -169,7 +169,7 @@ if __name__ == "__main__":
 	target_hover_height_in_m = 1.5
 	target_x_y_z = [0.0, 0.0, target_hover_height_in_m]
 	target_hover_fi_theta_psi = [0.0, 0.0, 0.0]
-	reward_coeffs = {"alpha": 3.0, "beta": 0.4, "gamma": 1.2, "delta": 0.05}
+	reward_coeffs = {"alpha": 2.5, "beta": 0.4, "gamma": 1.2, "delta": 0.05}
 	target_train_hover_time_in_sec = 5.0
 	target_test_hover_time_in_sec = 10.0
 	delta_t_in_sec = 0.01
