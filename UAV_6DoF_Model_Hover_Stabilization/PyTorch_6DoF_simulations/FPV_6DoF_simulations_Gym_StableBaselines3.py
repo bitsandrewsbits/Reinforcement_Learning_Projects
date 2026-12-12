@@ -79,6 +79,8 @@ params_uncertanty: str, external_disturb_level: str) -> str:
 	print("Model name:", model_name)
 	return model_name
 
+# TODO: think, how to add indicator of episode successfull finish
+# (10 sec of hover stab with max div) 
 def get_RL_algorithm_simulation_result(
 env: object, trained_RL_algorithm: object, RL_algorithm_name: str,
 test_episode_steps: int, max_diviation_for_stabilization_in_m: float):
@@ -88,7 +90,8 @@ test_episode_steps: int, max_diviation_for_stabilization_in_m: float):
 		"terminated": [], "truncated": [],
 		"hover_time_in_sec": 0.0,
 		"hover_steps": 0,
-		"stabilization_time_in_sec": 0.0
+		"stabilization_time_in_sec": 0.0,
+		"successful_episode": False
 	}
 
 	observation, info = env.reset()
@@ -115,6 +118,9 @@ test_episode_steps: int, max_diviation_for_stabilization_in_m: float):
 		current_episode_step += 1
 
 	result["stabilization_time_in_sec"] = stabilization_episode_steps * 0.01
+	if stabilization_episode_steps == test_episode_steps:
+		result["successful_episode"] = True
+
 	return result
 
 def get_PID_algorithm_simulation_result(
@@ -126,7 +132,8 @@ test_episode_steps, max_diviation_for_stabilization_in_m: float):
 		"terminated": [], "truncated": [],
 		"hover_time_in_sec": 0.0,
 		"hover_steps": 0,
-		"stabilization_time_in_sec": 0.0
+		"stabilization_time_in_sec": 0.0,
+		"successful_episode": False
 	}
 
 	observation, info = env.reset()
@@ -154,6 +161,9 @@ test_episode_steps, max_diviation_for_stabilization_in_m: float):
 		current_episode_step += 1
 
 	result["stabilization_time_in_sec"] = stabilization_episode_steps * 0.01
+	if stabilization_episode_steps == test_episode_steps:
+		result["successful_episode"] = True
+		
 	return result
 
 def get_env_with_random_init_params(DR_mode: bool, target_z: float, 
@@ -492,26 +502,26 @@ if __name__ == "__main__":
 
 	RL_algorithms_train_envs = {
 		"PPO": get_env_with_random_init_params(
-			DR_mode = True,
+			DR_mode = False,
 			target_z = target_hover_height_in_m,
 			hover_time_in_sec = target_train_hover_time_in_sec,
 			max_diviation_from_hover_height = max_diviation_from_hover_height,
 			reward_coeffs = PPO_reward_coeffs,
-			drag_disturb = True,
-			wind_disturb = True,
-			params_uncertanty = "delta_1",
-			wind_gust_level = "low"
+			drag_disturb = False,
+			wind_disturb = False,
+			params_uncertanty = "delta_0",
+			wind_gust_level = "zero"
 		),
 		"SAC": get_env_with_random_init_params(
-			DR_mode = True,
+			DR_mode = False,
 			target_z = target_hover_height_in_m,
 			hover_time_in_sec = target_train_hover_time_in_sec,
 			max_diviation_from_hover_height = max_diviation_from_hover_height,
 			reward_coeffs = SAC_reward_coeffs,
-			drag_disturb = True,
-			wind_disturb = True,
-			params_uncertanty = "delta_1",
-			wind_gust_level = "low"
+			drag_disturb = False,
+			wind_disturb = False,
+			params_uncertanty = "delta_0",
+			wind_gust_level = "zero"
 		)
 	}
 	
@@ -559,18 +569,18 @@ if __name__ == "__main__":
 		algorithm = algorithms["PPO"], algorithm_name = "PPO",
 		trained_models_path = trained_models_path,
 		train_env = RL_algorithms_train_envs["PPO"],
-		DR_mode = True,
-		parameters_uncertanty = "delta_1",
-		external_disturbance_level = "low",
+		DR_mode = False,
+		parameters_uncertanty = "delta_0",
+		external_disturbance_level = "zero",
 		compute_device = "cpu"
 	)
 	algorithms["SAC"]["trained_model"] = get_trained_RL_algorithm(
 		algorithm = algorithms["SAC"], algorithm_name = "SAC",
 		trained_models_path = trained_models_path,
 		train_env = RL_algorithms_train_envs["SAC"],
-		DR_mode = True,
-		parameters_uncertanty = "delta_1",
-		external_disturbance_level = "low",
+		DR_mode = False,
+		parameters_uncertanty = "delta_0",
+		external_disturbance_level = "zero",
 		compute_device = "cuda"
 	)
 
@@ -579,15 +589,15 @@ if __name__ == "__main__":
 	print(f"[INFO] Running {test_simulations_num} test simulations for PID, PPO, SAC...")
 	for _ in range(test_simulations_num):
 		test_env = get_env_with_random_init_params(
-			DR_mode = True,
+			DR_mode = False,
 			target_z = target_hover_height_in_m,
 			hover_time_in_sec = target_test_hover_time_in_sec,
 			max_diviation_from_hover_height = max_diviation_from_hover_height,
 			reward_coeffs = SAC_reward_coeffs,
-			drag_disturb = True,
-			wind_disturb = True,
-			params_uncertanty = "delta_1",
-			wind_gust_level = "low"
+			drag_disturb = False,
+			wind_disturb = False,
+			params_uncertanty = "delta_0",
+			wind_gust_level = "zero"
 		)
 		for algorithm_name in algorithms.keys():
 			simulation_result = get_test_hover_stabilization_simulation_result(
