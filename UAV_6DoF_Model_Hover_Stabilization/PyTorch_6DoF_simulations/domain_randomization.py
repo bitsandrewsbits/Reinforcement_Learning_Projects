@@ -53,12 +53,15 @@ class Domain_Randomization_For_6DoF:
 		return np.array(new_components)
 
 	def get_random_state_vector_position_component(self, component: float):
-		if component == 0.0:
-			component = self.rng.uniform(-1, 1)
-		random_deviation_coefficient = self.rng.uniform(
-			-self.params_uncertanty_value, self.params_uncertanty_value
-		)
-		return component * (1 + random_deviation_coefficient)
+		if self.params_uncertanty_value != 0.0:
+			if component == 0.0:
+				component = self.rng.uniform(-1, 1)
+			random_deviation_coefficient = self.rng.uniform(
+				-self.params_uncertanty_value, self.params_uncertanty_value
+			)
+			return component * (1 + random_deviation_coefficient)
+		else:
+			return component
 
 	def get_random_state_vector_angel_components(self, state_vector_component: np.array) -> np.array:
 		new_components = []
@@ -67,12 +70,15 @@ class Domain_Randomization_For_6DoF:
 		return np.array(new_components)
 
 	def get_random_state_vector_angel_component(self, component: float):
-		if component == 0.0:
-			component = self.rng.uniform(-30, 30)
-		random_deviation_coefficient = np.random.uniform(
-			-self.params_uncertanty_value, self.params_uncertanty_value
-		)
-		return component * (1 + random_deviation_coefficient)
+		if self.params_uncertanty_value != 0.0:	
+			if component == 0.0:
+				component = self.rng.uniform(-30, 30)
+			random_deviation_coefficient = np.random.uniform(
+				-self.params_uncertanty_value, self.params_uncertanty_value
+			)
+			return component * (1 + random_deviation_coefficient)
+		else:
+			return component
 
 	def get_random_drone_mass(self, drone_mass: float):
 		return drone_mass * self.rng.uniform(0.95, 1.05)
