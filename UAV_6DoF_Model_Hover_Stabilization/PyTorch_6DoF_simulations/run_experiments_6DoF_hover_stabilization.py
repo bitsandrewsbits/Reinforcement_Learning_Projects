@@ -183,17 +183,17 @@ if __name__ == "__main__":
 	TRAINED_MODELS_CONFIG = {
 		"SAC-N": {
 			"train_env": {
-				"DR_mode": True,
+				"DR_mode": False,
 				"target_xyz": target_x_y_z,
 				"target_fi_theta_psi": target_hover_fi_theta_psi,
 				"hover_time_in_sec": target_test_hover_time_in_sec,
 				"hover_timesteps": target_hover_timesteps,
 				"max_diviation_from_hover_height": max_diviation_from_hover_height,
 				"reward_coeffs": reward_coeffs,
-				"drag_disturb": True,
-				"wind_disturb": True,
-				"params_uncertanty": "delta_1",
-				"wind_gust_level": "low"
+				"drag_disturb": False,
+				"wind_disturb": False,
+				"params_uncertanty": "delta_0",
+				"wind_gust_level": "zero"
 			},
 			"load_params": {
 				"algorithm_name": "SAC",
