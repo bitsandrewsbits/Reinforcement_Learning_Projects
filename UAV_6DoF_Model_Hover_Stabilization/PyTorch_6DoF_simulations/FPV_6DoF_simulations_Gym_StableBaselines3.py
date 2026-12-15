@@ -68,6 +68,7 @@ RL_algorithm: object, RL_algorithm_name: str, total_steps: int, save_path: Path,
 	RL_algorithm.save(save_path / f"{model_name}")
 	return RL_algorithm
 
+# TODO: rename func for getting model filename for load/save on disk
 def get_model_name(algorithm_name: str, DR_mode: bool,
 params_uncertanty: str, external_disturb_level: str) -> str:
 	if DR_mode:
@@ -78,6 +79,8 @@ params_uncertanty: str, external_disturb_level: str) -> str:
 		model_name = f"{algorithm_name}-N_6DoF_hover_stab"
 	print("Model name:", model_name)
 	return model_name
+
+# TODO: add func for getting trained model with train-env type(N, DR)
 
 # TODO: think, how to add indicator of episode successfull finish
 # (10 sec of hover stab with max div) 
@@ -352,6 +355,7 @@ def get_hover_stabilization_summary_stats(all_simulations_results: dict[list[dic
 	hover_time_values = get_algorithms_hover_time_by_test_episodes(all_simulations_results)
 	pred_heights_z = get_algorithms_z_by_test_episodes(all_simulations_results)
 	stab_times_in_sec = get_algorithms_stabilization_time_by_test_episodes(all_simulations_results)
+	successful_episodes_flags = get_algorithms_successful_episodes_flags(all_simulations_results)
 	algorithm_names = all_simulations_results.keys()
 	summary_stats = {}
 	for algorithm_name in algorithm_names:
@@ -362,7 +366,8 @@ def get_hover_stabilization_summary_stats(all_simulations_results: dict[list[dic
 			"hover_height_RMSE_m": 0.0,
 			"hover_height_RMSE_STD_m": 0.0,
 			"mean_stabilization_time_in_sec": 0.0,
-			"stabilization_time_STD_in_sec": 0.0
+			"stabilization_time_STD_in_sec": 0.0,
+			"successful_episodes": 0
 		}
 		algorithm_stats["mean_hover_time_in_sec"] = round(float(np.average(hover_time_values[algorithm_name])), 2)
 		
@@ -378,6 +383,7 @@ def get_hover_stabilization_summary_stats(all_simulations_results: dict[list[dic
 		algorithm_stats["stabilization_time_STD_in_sec"] = round(float(
 			get_std(stab_times_in_sec[algorithm_name], algorithm_stats["mean_stabilization_time_in_sec"])),
 		2)
+		algorithm_stats["successful_episodes"] = sum(successful_episodes_flags[algorithm_name])
 		print(f"{algorithm_name}: ")
 		print(f"Mean_hover_time_in_sec = {algorithm_stats['mean_hover_time_in_sec']} sec.")
 		print(f"Hover_heights_MAE_m = {algorithm_stats['hover_height_MAE_m']} +- {algorithm_stats['hover_height_MAE_STD_m']}m")
@@ -386,6 +392,7 @@ def get_hover_stabilization_summary_stats(all_simulations_results: dict[list[dic
 			(f"mean_stabilization_time_in_sec = {algorithm_stats["mean_stabilization_time_in_sec"]} +-"),
 			(f"{algorithm_stats['stabilization_time_STD_in_sec']} sec.")
 		)
+		print("successful_episodes =", algorithm_stats["successful_episodes"])
 		print("-" * 40)
 		summary_stats[algorithm_name] = algorithm_stats
 	return summary_stats
@@ -424,6 +431,15 @@ def get_algorithms_stabilization_time_by_test_episodes(all_simulations_results: 
 		for simulation_result in simulation_results:
 			stab_time_in_sec[algorithm_name].append(simulation_result["stabilization_time_in_sec"])
 	return stab_time_in_sec
+
+def get_algorithms_successful_episodes_flags(all_simulations_results: dict[list[dict]]):
+	successful_episodes_flags = {
+		algorithm_name: [] for algorithm_name in all_simulations_results.keys()
+	}
+	for (algorithm_name, simulation_results) in all_simulations_results.items():
+		for simulation_result in simulation_results:
+			successful_episodes_flags[algorithm_name].append(simulation_result["successful_episode"])
+	return successful_episodes_flags
 
 def get_MAE_of_test_episodes(z_by_episodes: list[np.array], target_z: float):
 	episodes_averages = []
@@ -497,7 +513,7 @@ if __name__ == "__main__":
 	test_episode_hover_steps = int(target_test_hover_time_in_sec / delta_t_in_sec)
 	max_diviation_from_hover_height = 0.01 # PPO and SAC - are good
 	max_diviation_for_z_stabilization_in_m = 0.05
-	test_simulations_num = 100
+	test_simulations_num = 10
 	trained_models_path = Path("trained_models")
 
 	RL_algorithms_train_envs = {
