@@ -39,6 +39,7 @@ parameters_uncertanty: str, external_disturbance_level: str, compute_device: str
 	model_name = get_model_name(
 		algorithm_name, DR_mode, parameters_uncertanty, external_disturbance_level
 	)
+	print("Loaded model name:", model_name)
 	trained_models_path.mkdir(parents = True, exist_ok = True)
 	if f"{model_name}.zip" in os.listdir(trained_models_path):
 		print(f"Loading trained {algorithm_name} model...")
@@ -48,6 +49,7 @@ parameters_uncertanty: str, external_disturbance_level: str, compute_device: str
 			device = compute_device
 		)
 	else:
+		print(algorithm)
 		trained_model = train_RL_algorithm(
 			RL_algorithm = algorithm["model"],
 			RL_algorithm_name = algorithm_name,
@@ -68,19 +70,17 @@ RL_algorithm: object, RL_algorithm_name: str, total_steps: int, save_path: Path,
 	RL_algorithm.save(save_path / f"{model_name}")
 	return RL_algorithm
 
-# TODO: rename func for getting model filename for load/save on disk
 def get_model_name(algorithm_name: str, DR_mode: bool,
 params_uncertanty: str, external_disturb_level: str) -> str:
-	if DR_mode:
-		model_name = f"{algorithm_name}-DR_6DoF_hover_stab_({params_uncertanty},{external_disturb_level})"
-	elif DR_mode == False and external_disturb_level:
-		model_name = f"{algorithm_name}-N_6DoF_hover_stab_({external_disturb_level})"
-	else:
-		model_name = f"{algorithm_name}-N_6DoF_hover_stab"
-	print("Model name:", model_name)
+	model_name = get_algorithm_name_with_init_env_mode(algorithm_name, DR_mode)
+	model_name += f"_({params_uncertanty},{external_disturb_level})"
 	return model_name
 
-# TODO: add func for getting trained model with train-env type(N, DR)
+def get_algorithm_name_with_init_env_mode(algorithm_name: str, DR_mode: bool):
+	main_alg_name = algorithm_name.split("-")[0]
+	if DR_mode:
+		return f"{main_alg_name}-DR"
+	return f"{main_alg_name}-N"
 
 # TODO: think, how to add indicator of episode successfull finish
 # (10 sec of hover stab with max div) 
