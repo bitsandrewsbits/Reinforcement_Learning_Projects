@@ -103,9 +103,13 @@ class SAC_Hover_Stab_Experiments_Manager:
 					)
 
 					for algorithm in self.algorithms.keys():
+						algorithm_name_with_init_env_mode = f6sgsb3.get_algorithm_name_with_init_env_mode(
+							self.trained_models_config[algorithm]["load_params"]["algorithm_name"],
+							self.trained_models_config[algorithm]["train_env"]["DR_mode"]
+						)
 						simulation_result = f6sgsb3.get_test_hover_stabilization_simulation_result(
 							algorithm = self.algorithms[algorithm],
-							algorithm_name = self.trained_models_config[algorithm]["load_params"]["algorithm_name"],
+							algorithm_name = algorithm_name_with_init_env_mode,
 							test_env = test_env,
 							target_test_hover_time_in_sec = (
 								self.experiments_config[experiment_case]["test_env_params"]["hover_time_in_sec"]
